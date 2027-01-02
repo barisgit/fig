@@ -54,7 +54,7 @@ Code here runs in Bun, in the reader's browser, or in both. `bun run typecheck` 
 | `bun run typecheck` | The four configs above, and that the vendored copy of `kit-types/globals.d.ts` is current |
 | `bun run lint` | Biome: format, lint and import order. Warnings fail. Writes nothing |
 | `bun run format` | Biome with formatting and safe fixes applied |
-| `bun run test` | All tests, about six minutes with Chrome. `bun test test/plot.test.ts` runs one file |
+| `bun run test` | All tests (Chrome needed): `test:parallel`, four files at a time, then `test:clock`. `bun test test/plot.test.ts` runs one file |
 | `bun run stories [name ...]` | Packs, checks and measures the stories: shared edges, spacing, corners |
 | `bun run ci` | Typecheck, lint, tests and stories. GitHub Actions runs the same command |
 | `bun run vendor` | Regenerates the vendored bundles, fonts, declarations and licence texts from the pinned dev dependencies |
