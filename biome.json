@@ -18,7 +18,8 @@
 			"!packages/core/vendor/preact",
 			"!packages/core/vendor/types",
 			"!packages/core/vendor/table-core.js",
-			"!examples/*/data.json"
+			"!examples/*/data.json",
+			"!test/timings.json"
 		]
 	},
 	"formatter": { "enabled": true, "indentStyle": "tab", "lineWidth": 100 },
