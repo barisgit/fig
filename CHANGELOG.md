@@ -2,25 +2,62 @@
 
 ## v0.29.0
 
-- `@fig/core`: pack one trusted MDX lesson with `{ inline: true }`. Serve the returned `module` and call `mount` to let readers select text across the host and lesson. The host saves answers and calls `destroy()` before switching lessons.
-- Same-origin embedded pages open enlarged figures in the host window so the controls stay visible even in a long iframe.
-- The old `explainer` skill is gone; `fig` replaces it. If you installed `explainer`, remove it (`npx skills remove explainer --global -y`, or `caplet remove explainer --scope user`), then install `fig` as the README says. Run commands as `fig <command>` instead of `bun <skill>/cli.ts <command>`. Pages you already packed keep working.
-- Import Lucide icons by name in MDX or client components: `import { Play, Check } from "kit/icons"` (`@fig/core/icons` in a live host). `fig kit icons <word>` searches names and tags. Only the drawings you use ship.
-- Put an icon next to a button's text with `class="btn"` (secondary), `btn primary`, `btn quiet` or `btn danger`. Question now pairs the verdict word with an icon. Use `<Verdict state="right" />` in your own figures (`right`, `wrong`, `invalid`, `met`, `risk` or `neither` for a tie). Playback, Copy and checkboxes use Lucide too.
-- A page shown inside an app that styles it, such as T3 Code, keeps its own colours, text size and edges, and follows the app's light or dark (SVG image files still follow the device). The app's `--muted`, `--accent` and `--info` replaced the page's, which hid text and arrows. Set tokens on `:root`: an unlayered page rule on `html` or `:where(:root)` no longer overrides them.
-- Back right after a link that filters a `Records` block returns to the unfiltered list. The filter could be written over the page it returned to.
-- Typing a note in a `Records` table no longer moves its columns: a note's text sets its height, never its width. The Answer header stands on the line of the other headers.
-- In an inline SVG, a part beside a lit one inside the same `data-ref` part fades once; its parent's fade was added to its own.
-- A link or control in a readout laid over a Stage takes clicks again; its text still leaves the pointer to the drawing.
-- A chosen row of a `Question` stays readable whatever its cells hold (code, a `Verdict`, a chip, a button) when a look makes `--control-selected` a solid fill: the row takes a light tint of that fill, dark in the dark scheme, and its text the matching side of `--control-on-selected`. Chosen cells, tiles and buttons keep the solid fill.
-- A secondary button (`.btn`) has an outline at 3:1 in every look, so it is found beside a figure. Playback, Copy, `btn quiet` and a lab's presets have none.
-- On a phone, a `Question` row's Recommended mark stays inside the name cell that stays in view: the cell is as wide as the mark, and a long translation breaks over lines at about a third of the screen. It ran over the next column.
-- `check page.html --do film:#lab --do click:#after` saves a timed PNG strip of the visible part of `#lab` during the click, per theme and size. Motion is on for that action only. A still region gets a note instead.
-- `look: instrument` shows a knob's `tone`: its light and the ring around its cap take the colour, where every knob looked the same.
-- The guidance asks for a playground when the subject behaves: the part itself to drag, every view of it answering at once, and a range that goes past where it breaks. In `skills/fig`, `guide/interactive.md` replaces `guide/live.md`, `guide/signals.md` covers signals, circuits, fields and control loops, and `guide/simulation.md` covers pages that solve the physics live.
-- The plan before a page gains a fourth line, the way through, such as a playground, a build-up, a puzzle or an answer with its evidence. Pages on different ideas should stop sharing one form, and a page whose readers would guess wrong asks before it tells.
-- A page that teaches gets a second look: an agent that has not seen the plan works every control as the student, and looks for a figure that contradicts the text or a trivial task.
-- The skill asks for actions and verdicts that read at a glance: main, secondary and reset buttons look different, and right, wrong and at risk show a role colour with an icon and a word.
+### Highlights
+
+- **Icons**: Import any Lucide icon by name in MDX or client components: `import { Play, Check } from "kit/icons"`. `fig kit icons <word>` searches names and tags, and only the drawings you use ship. ([#409](https://github.com/barisgit/fig/pull/409))
+- **Buttons and verdicts read at a glance**: `btn`, `btn primary`, `btn quiet` and `btn danger` look different and take an icon. Right, wrong and at risk show a role colour, an icon and a word, also in your own figures with `<Verdict state="right" />`. ([#409](https://github.com/barisgit/fig/pull/409))
+- **Playgrounds by default**: When the subject behaves, the skill now asks for the part itself to drag, every view of it answering at once, and a range that goes past where it breaks. New guides cover signals and circuits, and pages that solve the physics live. ([#409](https://github.com/barisgit/fig/pull/409))
+- **Lessons inside your own app**: `@fig/core` packs one trusted MDX lesson with `{ inline: true }` and mounts it directly in a host page, with no iframe, so readers can select text across both. ([#410](https://github.com/barisgit/fig/pull/410))
+- **Readable inside T3 Code**: A page shown in an app that styles it keeps its own colours, text size and edges, where text and arrows could vanish. It still follows the app's light or dark, except for SVG image files ([#413](https://github.com/barisgit/fig/issues/413)). ([#412](https://github.com/barisgit/fig/pull/412))
+
+### Upgrade notes
+
+- **The `explainer` skill is gone**: `fig` replaces it. Remove the old one (`npx skills remove explainer --global -y`, or `caplet remove explainer --scope user`), install `fig`, and run `fig <command>` instead of `bun <skill>/cli.ts <command>`. Pages you already packed keep working. ([#409](https://github.com/barisgit/fig/pull/409))
+- **Set colour and size tokens on `:root`**: An unlayered page rule on `html` or `:where(:root)` no longer overrides the kit's tokens. ([#412](https://github.com/barisgit/fig/pull/412))
+- **Pack pages again to get the T3 Code fix**: A packed page carries the kit it was made with. ([#412](https://github.com/barisgit/fig/pull/412))
+- **`guide/live.md` is now `guide/interactive.md`**: Update any instructions of your own that name it. ([#409](https://github.com/barisgit/fig/pull/409))
+
+### Pages and components
+
+#### Improvements
+
+- Playback, Copy and checkboxes use Lucide icons too. ([#409](https://github.com/barisgit/fig/pull/409))
+- Secondary buttons have an outline at 3:1 contrast in every look, so they are found beside a figure. Playback, Copy, `btn quiet` and a lab's presets have none. ([#409](https://github.com/barisgit/fig/pull/409))
+- `<Verdict>` also takes `wrong`, `invalid`, `met`, `risk` and, for a tie, `neither`. ([#409](https://github.com/barisgit/fig/pull/409))
+- `look: instrument` shows a knob's `tone` in its light and the ring around its cap. ([#409](https://github.com/barisgit/fig/pull/409))
+
+#### Bug fixes
+
+- Typing a note in a `Records` table no longer moves its columns, and the Answer header lines up with the others. ([#409](https://github.com/barisgit/fig/pull/409))
+- Going Back right after a link that filters a `Records` block returns to the unfiltered list. ([#409](https://github.com/barisgit/fig/pull/409))
+- A chosen `Question` row stays readable whatever its cells hold when a look makes `--control-selected` a solid fill. ([#409](https://github.com/barisgit/fig/pull/409))
+- On a phone, a `Question` row's Recommended mark stays inside its own cell instead of running over the next column. ([#409](https://github.com/barisgit/fig/pull/409))
+- A link or control in a readout over a `Stage` takes clicks again. ([#409](https://github.com/barisgit/fig/pull/409))
+- In an inline SVG, a part beside a lit one fades once, not twice. ([#409](https://github.com/barisgit/fig/pull/409))
+
+### Embedding
+
+#### Improvements
+
+- An inline lesson's host saves its answers; call `destroy()` before switching lessons. ([#410](https://github.com/barisgit/fig/pull/410))
+- Live hosts import icons from `@fig/core/icons`. ([#409](https://github.com/barisgit/fig/pull/409))
+
+#### Bug fixes
+
+- Enlarged figures in a same-origin iframe open in the host window, so their controls stay in view in a long page. ([#410](https://github.com/barisgit/fig/pull/410))
+
+### CLI
+
+#### Improvements
+
+- `fig check page.html --do film:#lab --do click:#after` saves a timed PNG strip of `#lab` during the click, per theme and size, so you can look at an animation. ([#409](https://github.com/barisgit/fig/pull/409))
+
+### Skill
+
+#### Improvements
+
+- The plan names how the reader moves through a page, such as a playground, a build-up, a puzzle or an answer with its evidence, so pages on different ideas stop sharing one form. ([#409](https://github.com/barisgit/fig/pull/409))
+- A page that teaches gets a second look: an agent that has not seen the plan works every control as the student. ([#409](https://github.com/barisgit/fig/pull/409))
 
 ## v0.28.0
 

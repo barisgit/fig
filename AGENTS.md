@@ -226,7 +226,9 @@ Each change lives on its own branch in its own worktree (a Superset workspace, o
 
 Before 1.0, a release that changes what an author writes or gets bumps the minor version, a fix the patch.
 
+A release's CHANGELOG section is its release notes, in the order of v0.29.0's: `### Highlights` (a bold name and one or two sentences, five at most), `### Upgrade notes` (what a reader must change, left out when nothing), then an area each (`### Pages and components`, `### Embedding`, `### CLI`, `### Skill`) with `#### Improvements` and `#### Bug fixes`. One sentence or two per entry, what the reader gets rather than how it was done, ending with its pull request's link. Add an entry under `## Unreleased` in its area as the change lands; write the highlights when releasing.
+
 1. Run `bun run release vX.Y.Z` to rename `## Unreleased` in `CHANGELOG.md` to `## vX.Y.Z` and set `VERSION` in `packages/core/src/paths.ts` (`test/kit.test.ts` wants `-dev` exactly while `## Unreleased` has entries, so the first entry after a release puts it back).
 2. Repack the examples, whose files name the kit's version, and `check` them. After kit changes also run `bun run media` on a machine whose ffmpeg has libwebp_anim (Homebrew's lacks it; Debian's has it). Commit regenerated cards and clips when the pages or recording scenes changed.
-3. Push, and once CI on that commit passed on `main`, tag it (`git tag -a vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`). `.github/workflows/release.yml` verifies `VERSION`, builds release notes from `CHANGELOG.md` (`build/release-notes.ts`) plus GitHub's categorised PR notes (`.github/release.yml`), and publishes the GitHub Release automatically.
+3. Push, and once CI on that commit passed on `main`, tag it (`git tag -a vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`). `.github/workflows/release.yml` verifies `VERSION`, builds the release notes from `CHANGELOG.md` with the install commands (`build/release-notes.ts`), and publishes the GitHub Release automatically.
 4. Run `bun run verify:install` when `skills/fig/` or the install paths changed shape.

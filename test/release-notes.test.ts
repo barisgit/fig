@@ -2,7 +2,12 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { prepareChangelog, prepareVersionSource } from "../build/release.ts";
-import { extractReleaseNotes, formatReleaseBody, parseTag } from "../build/release-notes.ts";
+import {
+	extractReleaseNotes,
+	formatReleaseBody,
+	parseTag,
+	previousTag,
+} from "../build/release-notes.ts";
 
 const SAMPLE_CHANGELOG = `# Changelog
 
@@ -51,24 +56,20 @@ describe("extractReleaseNotes", () => {
 });
 
 describe("formatReleaseBody", () => {
-	test("combines curated notes, pinned install snippet and optional generated PR notes", () => {
-		const body = formatReleaseBody(
-			"v0.28.0",
-			"- Added `packSource()`.",
-			"## What's Changed\n* PR #403",
-		);
-		expect(body).toContain("- Added `packSource()`.");
-		expect(body).toContain("bun add -g github:barisgit/fig#v0.28.0");
-		expect(body).toContain("npx skills add barisgit/fig#v0.28.0 --skill fig --global -y");
-		expect(body).toContain("caplet add github:barisgit/fig@fig --pin v0.28.0 --scope user");
-		expect(body).toContain("## What's Changed\n* PR #403");
+	test("combines curated notes, the pinned install snippet and the comparison with the release before", () => {
+		const previous = previousTag(SAMPLE_CHANGELOG, "v0.27.0");
+		expect(previous).toBe("v0.26.1");
+		const body = formatReleaseBody("v0.27.0", "- Old feature.", previous);
+		expect(body).toStartWith("- Old feature.\n\n### Install");
+		expect(body).toContain("bun add -g github:barisgit/fig#v0.27.0");
+		expect(body).toContain("npx skills add barisgit/fig#v0.27.0 --skill fig --global -y");
+		expect(body).toContain("caplet add github:barisgit/fig@fig --pin v0.27.0 --scope user");
+		expect(body).toEndWith("(https://github.com/barisgit/fig/compare/v0.26.1...v0.27.0)");
 	});
 
-	test("omits generated section when empty or absent", () => {
-		const body = formatReleaseBody("v0.28.0", "- Only bullet.", "   ");
-		expect(body).toContain("- Only bullet.");
-		expect(body).toContain("### Install");
-		expect(body).not.toContain("What's Changed");
+	test("leaves the comparison out of the first release", () => {
+		expect(previousTag(SAMPLE_CHANGELOG, "v0.26.1")).toBeUndefined();
+		expect(formatReleaseBody("v0.26.1", "- Earlier fix.")).toEndWith("```");
 	});
 });
 

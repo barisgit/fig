@@ -51,17 +51,8 @@ jobs:
 
       - name: Generate release notes
         env:
-          GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.tag.outputs.name }}
-        run: |
-          # Categorised PR list + Full Changelog link from .github/release.yml
-          if gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
-            -f "tag_name=${TAG}" \
-            --jq '.body' > generated-notes.md 2>/dev/null; then
-            bun build/release-notes.ts "$TAG" --check-version --generated generated-notes.md > release-notes.md
-          else
-            bun build/release-notes.ts "$TAG" --check-version > release-notes.md
-          fi
+        run: bun build/release-notes.ts "$TAG" --check-version > release-notes.md
 
       - name: Publish GitHub Release
         env:

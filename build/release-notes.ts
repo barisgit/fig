@@ -1,9 +1,9 @@
 #!/usr/bin/env bun
 /**
  * Builds GitHub Release notes for a tag `vX.Y.Z` from CHANGELOG.md, verified against VERSION in
- * packages/core/src/paths.ts, plus pinned install commands and optional GitHub auto-generated PR notes.
+ * packages/core/src/paths.ts, plus pinned install commands and a link to every change since the release before.
  *
- * Usage: bun build/release-notes.ts <vX.Y.Z> [--check-version] [--generated <file>]
+ * Usage: bun build/release-notes.ts <vX.Y.Z> [--check-version]
  */
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -40,8 +40,15 @@ export function extractReleaseNotes(changelog: string, rawTag: string): string {
 	return body;
 }
 
-/** Combines curated CHANGELOG notes, pinned install commands, and optional GitHub auto-generated PR notes. */
-export function formatReleaseBody(tag: string, curated: string, generated?: string): string {
+/** The release under `rawTag` in `changelog`, or undefined for the first one. */
+export function previousTag(changelog: string, rawTag: string): string | undefined {
+	const tags = Array.from(changelog.matchAll(/^## (v\d\S*)[ \t]*$/gm), (match) => match[1]);
+	const at = tags.indexOf(parseTag(rawTag).tag);
+	return at < 0 ? undefined : tags[at + 1];
+}
+
+/** The curated CHANGELOG notes, pinned install commands, and the comparison with `previous`. */
+export function formatReleaseBody(tag: string, curated: string, previous?: string): string {
 	const { tag: validTag } = parseTag(tag);
 	const install = [
 		"### Install",
@@ -53,25 +60,21 @@ export function formatReleaseBody(tag: string, curated: string, generated?: stri
 		`caplet add github:barisgit/fig@fig --pin ${validTag} --scope user`,
 		"```",
 	].join("\n");
-	const extra = generated?.trim();
-	return [curated.trim(), install, ...(extra ? [extra] : [])].join("\n\n");
+	const compare = previous
+		? [
+				`**Full changelog**: [${previous}...${validTag}](https://github.com/barisgit/fig/compare/${previous}...${validTag})`,
+			]
+		: [];
+	return [curated.trim(), install, ...compare].join("\n\n");
 }
 
 function main(argv: string[]): number {
 	const rawTag = argv[0];
 	if (!rawTag || rawTag === "--help" || rawTag === "-h") {
-		console.error(
-			"Usage: bun build/release-notes.ts <vX.Y.Z> [--check-version] [--generated <file>]",
-		);
+		console.error("Usage: bun build/release-notes.ts <vX.Y.Z> [--check-version]");
 		return rawTag ? 0 : 2;
 	}
 	const checkVersion = argv.includes("--check-version");
-	const genIdx = argv.indexOf("--generated");
-	const genPath = genIdx >= 0 ? argv[genIdx + 1] : undefined;
-	if (genIdx >= 0 && !genPath) {
-		console.error("error: --generated needs a file path");
-		return 2;
-	}
 	try {
 		const { tag, version } = parseTag(rawTag);
 		if (checkVersion && VERSION !== version) {
@@ -81,8 +84,7 @@ function main(argv: string[]): number {
 		}
 		const changelog = readFileSync(join(ROOT, "CHANGELOG.md"), "utf8");
 		const curated = extractReleaseNotes(changelog, tag);
-		const generated = genPath ? readFileSync(genPath, "utf8") : undefined;
-		console.log(formatReleaseBody(tag, curated, generated));
+		console.log(formatReleaseBody(tag, curated, previousTag(changelog, tag)));
 		return 0;
 	} catch (e) {
 		console.error(`error: ${e instanceof Error ? e.message : String(e)}`);
